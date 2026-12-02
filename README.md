@@ -1,5 +1,4 @@
-В большое поле ниже вставь любой текст (например, # GTA 6 Save & Stat Editor) и нажми зелёную кнопку Commit changes... -> Commit changes.
-# GTA 6 Save & Stat Editor
+﻿# GTA 6 Save & Stat Editor
 
 Lightweight external save manager and live memory editor written in pure Rust (Win32 API) with zero FPS overhead.
 
