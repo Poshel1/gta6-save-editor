@@ -16,3 +16,4 @@ Lightweight external save manager and live memory editor written in pure Rust (W
 cargo build --release
 ``````
 The compiled binary will be located at `target\release\gta6_save_editor.exe`.
+UPD: if someone having some ideas/troubles write to discord pm: (@hello_sir1234) ill answer sometime
