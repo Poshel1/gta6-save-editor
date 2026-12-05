@@ -1,19 +1,69 @@
-﻿# GTA 6 Save & Stat Editor
+я это говно все удалил и переделал случайно так что
+GTA VI — редактор наличных для VIctory / Darner
+================================================
 
-Lightweight external save manager and live memory editor written in pure Rust (Win32 API) with zero FPS overhead.
+Требования
 
-## Features / Возможности
-- **Save Manager:** Auto-detects save directory or lets you pick any custom folder (`Saves Folder...`) with persistent config.
-- **Save Integrity Diff:** Automatically checks unchanged, modified, and new save slots (`SARC*`) on startup.
-- **Backup & Rollback:** One-click full backup, restore from backup, AutoSave slot rollback, and temp crash-dump cleanup.
-- **Live Memory Editor:** Edit Cash (safe cap `20,000`), Stash/Bank (`999,999,999`), Relationship & Skills (`1..4`), Muscle, Weight, Criminal Profile, Ammo, and Wanted level.
-- **1s Auto-Capture & Freeze:** Background 1-second candidate filtering saved to `Profiles/offsets_id.ini`, plus Infinite Ammo and No Police freeze toggles.
-- **Presets & Custom Profiles:** Built-in builds (`Default`, `Oligarch`, `Poor Runner`, `Silent Thief`) and a zero-initialized Custom Profile creator (`Profiles/custom.ini`).
-- **Bilingual UI:** Instant English / Russian interface switch (`Lang: EN / RU`).
+Python
+cryptography>=42
+lz4>=4.3
 
-## Build from Source / Сборка
-``````bat
-cargo build --release
-``````
-The compiled binary will be located at `target\release\gta6_save_editor.exe`.
-UPD: if someone having some ideas/troubles write to discord pm: (@hello_sir1234) ill answer sometime
+Что умеет
+---------
+- Открывает ZIP-архив сохранений VIctory, подобный вашим 222.zip.
+- Сканирует слоты SARC0000–SARC0015.
+- Показывает наличные кошелька отдельно для Lucia и Jason.
+- Меняет выбранный баланс кошелька в пределах $0–$20 000.
+- Создаёт НОВЫЙ ZIP и добавляет новую ревизию выбранного слота.
+- Пересчитывает контрольную подпись ASAV и парный Save Game Header.
+- Проверяет новое сохранение повторным чтением до записи ZIP.
+
+Важно
+-----
+Это редактор именно наличных в кошельке (currency_cash), а не баланс BuckMe /
+банковского счёта. Исходный ZIP никогда не перезаписывается. Не запускайте игру
+во время редактирования.
+
+Запуск
+------
+1. Распакуйте весь архив GTA6_Money_Editor.zip в отдельную папку.
+2. Дважды нажмите START.bat.
+3. При первом запуске START.bat может установить библиотеки cryptography и lz4
+   через pip. Для этого нужен Python 3.10+ и доступ к Интернету только на
+   время установки библиотек.
+4. В программе нажмите «Выбрать ZIP…» и выберите 222.zip, 222 (1).zip или
+   222 (2).zip.
+5. Дождитесь окончания сканирования. Выберите нужный слот, например:
+   SARC0003 — «Ночной тариф» (ручное сохранение);
+   SARC0015 — «Ночной тариф» (автосохранение).
+6. Выберите персонажа Lucia или Jason, введите новую сумму от 0 до 20000.
+7. Нажмите «Сохранить изменённый ZIP…» и укажите НОВОЕ имя файла.
+
+Результат
+---------
+Редактор не меняет исходный архив. В новом ZIP появляется следующая ревизия
+выбранного слота (например, v4 -> v5). Старые ревизии и остальные слоты
+сохраняются внутри архива.
+
+Чтобы применить результат в VIctory, сначала сохраните резервную копию текущей
+папки провайдера. Затем распакуйте результат во временную папку и перенесите
+новую ревизию нужного SARC-слота в соответствующее место провайдера, сохранив
+структуру папок. Не удаляйте старый слот. Путь до каталога провайдера зависит
+от вашей настройки Darner/VIctory; программа сама ничего в активную папку игры
+не устанавливает.
+
+Если Python уже установлен, можно запускать START.bat. Для сборки отдельного
+EXE (на Windows) запустите BUILD_EXE.bat. После успешной сборки EXE будет в
+папке dist.
+
+Проверка этой версии
+--------------------
+На трёх предоставленных архивах программа просканировала 16 слотов в каждом.
+Проверено создание новых ревизий для SARC0003 и SARC0015, обоих персонажей,
+повторная расшифровка изменённого ASAV, целостность заголовка/трейлера и
+согласованность 296-байтового Save Game Header. В одном тесте проверено, что
+повторяющиеся JSON-ключи в старом слоте остаются на месте.
+
+Форматный справочник и алгоритмы контейнера основаны на открытых исследованиях
+ASAV/JSAV и Xbox/VIctory save layout; программа редактирует только распознанное
+поле кошелька и отказывается от записи при неоднозначной структуре.
